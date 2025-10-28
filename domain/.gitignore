@@ -80,3 +80,9 @@ ehthumbs.db
 
 # Profile files
 *.hprof
+
+# Key stores and sensitive files
+KEY_INFO/
+*.jks
+*.keystore
+*.properties
