@@ -80,6 +80,8 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)
 
+    //нг
+    implementation("com.jakewharton.threetenabp:threetenabp:1.4.6")
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
 

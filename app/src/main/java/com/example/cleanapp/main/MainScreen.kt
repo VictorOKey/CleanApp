@@ -1,5 +1,8 @@
 package com.example.cleanapp.main
 
+
+import org.threeten.bp.LocalDate
+import org.threeten.bp.temporal.ChronoUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -222,14 +225,11 @@ fun NewYearCountdown() {
 fun calculateDaysUntilNewYear(): Int {
     // Простая заглушка - всегда показываем 10 дней
     // Если хотите реальный счетчик, раскомментируйте код ниже
-    return 10
-
-    /*
-    val today = LocalDate.now()
-    val newYear = LocalDate.of(today.year + 1, 1, 1)
-    return ChronoUnit.DAYS.between(today, newYear).toInt()
-    */
-}
+    //return 10
+        val today = LocalDate.now()
+        val newYear = LocalDate.of(today.year + 1, 1, 1)
+        return ChronoUnit.DAYS.between(today, newYear).toInt()
+    }
 
 @Composable
 fun ElementRow(
@@ -240,7 +240,7 @@ fun ElementRow(
     onItemClick: () -> Unit,
     onToggleLike: () -> Unit,
     modifier: Modifier = Modifier,
-    isNewYear: Boolean = false // Новый параметр
+    isNewYear: Boolean = false
 ) {
     val cornerRadius = 12.dp
     val cardElevation = if (isSelected) 8.dp else 4.dp
@@ -283,7 +283,7 @@ fun ElementRow(
                 )
             )
 
-            // Градиент (новогодний или обычный)
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -293,7 +293,7 @@ fun ElementRow(
                                 listOf(
                                     Color.Transparent,
                                     Color(0x80000000),
-                                    Color(0xCC1B5E20) // Новогодний зеленый
+                                    Color(0xCC1B5E20)
                                 )
                             } else {
                                 listOf(
