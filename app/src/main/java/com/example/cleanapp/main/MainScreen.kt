@@ -32,6 +32,22 @@ import com.example.cleanapp.main.vm.MainState
 import com.example.cleanapp.ui.theme.CleanAppTheme
 import com.example.domain.entity.ListElementEntity
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.width
+
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+
 // MainScreen теперь "глупый" - не знает о ViewModel
 @Composable
 fun MainScreen(
@@ -80,31 +96,139 @@ fun ContentState(
     onElementClick: (String) -> Unit,
     onToggleLike: (String) -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            top = 16.dp,
-            bottom = 16.dp,
-            start = 16.dp,
-            end = 16.dp
-        )
-    ) {
-        itemsIndexed(list) { index, element ->
-            val isSelected = (element.id == selectedCatId)
-            val showPauseIcon = isSelected && isPlaying
+    val isNewYear = true // Просто включаем новогоднюю тему
 
-            ElementRow(
-                element = element,
-                showPauseIcon = showPauseIcon,
-                isSelected = isSelected,
-                onPlayClick = { onPlayPauseClick(element.id) },
-                onItemClick = { onElementClick(element.id) },
-                onToggleLike = { onToggleLike(element.id) },
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxSize()) {
+        // НОВОГОДНЯЯ ШАПКА
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(80.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        colors = if (isNewYear) {
+                            listOf(
+                                Color(0xFF2E8B57), // Зеленый
+                                Color(0xFFD32F2F), // Красный
+                                Color(0xFFFFD700)  // Золотой
+                            )
+                        } else {
+                            listOf(
+                                Color(0xFFFFA500),
+                                Color(0xFF800080)
+                            )
+                        }
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                // Текст с новогодними эмодзи
+                Text(
+                    text = if (isNewYear) "🎄 Cat Gallery" else "Cat Gallery",
+                    style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+
+                // Ваше лого
+                Image(
+                    painter = painterResource(id = com.example.cleanapp.R.drawable.my_logo),
+                    contentDescription = "App Logo",
+                    modifier = Modifier.size(70.dp)
+                )
+            }
+        }
+
+        // Счетчик до Нового Года (опционально)
+        if (isNewYear) {
+            NewYearCountdown()
+        }
+
+        // СЕТКА С КОТИКАМИ
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                top = 16.dp,
+                bottom = 16.dp,
+                start = 16.dp,
+                end = 16.dp
+            )
+        ) {
+            itemsIndexed(list) { index, element ->
+                val isSelected = (element.id == selectedCatId)
+                val showPauseIcon = isSelected && isPlaying
+
+                ElementRow(
+                    element = element,
+                    showPauseIcon = showPauseIcon,
+                    isSelected = isSelected,
+                    onPlayClick = { onPlayPauseClick(element.id) },
+                    onItemClick = { onElementClick(element.id) },
+                    onToggleLike = { onToggleLike(element.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                    isNewYear = isNewYear // Передаем новогодний флаг
+                )
+            }
+        }
+    }
+}
+
+// Новогодний счетчик
+@Composable
+fun NewYearCountdown() {
+    val daysUntilNewYear = calculateDaysUntilNewYear()
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(
+                color = Color(0x40FFD700), // Золотой с прозрачностью
+                shape = RoundedCornerShape(12.dp)
+            )
+            .padding(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "🎅 До Нового Года: ",
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                color = Color.White
+            )
+
+            Text(
+                text = "$daysUntilNewYear дней",
+                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                color = Color.Red,
+                fontWeight = FontWeight.Bold
             )
         }
     }
+}
+
+fun calculateDaysUntilNewYear(): Int {
+    // Простая заглушка - всегда показываем 10 дней
+    // Если хотите реальный счетчик, раскомментируйте код ниже
+    return 10
+
+    /*
+    val today = LocalDate.now()
+    val newYear = LocalDate.of(today.year + 1, 1, 1)
+    return ChronoUnit.DAYS.between(today, newYear).toInt()
+    */
 }
 
 @Composable
@@ -115,16 +239,18 @@ fun ElementRow(
     onPlayClick: () -> Unit,
     onItemClick: () -> Unit,
     onToggleLike: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isNewYear: Boolean = false // Новый параметр
 ) {
-    val cornerRadius = 16.dp
+    val cornerRadius = 12.dp
     val cardElevation = if (isSelected) 8.dp else 4.dp
     val borderWidth = if (isSelected) 2.dp else 0.dp
-    val borderColor = Color.White.copy(alpha = 0.8f)
+    val borderColor = if (isNewYear && isSelected) Color.Yellow else Color.White.copy(alpha = 0.8f)
 
     Card(
         modifier = modifier
-            .fillMaxWidth()
+            .aspectRatio(1f)
+            .padding(4.dp)
             .then(
                 if (isSelected) {
                     Modifier.border(
@@ -140,8 +266,7 @@ fun ElementRow(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(96.dp) // Уменьшенная высота для компактности
+                .fillMaxSize()
                 .clip(RoundedCornerShape(cornerRadius))
         ) {
             // Изображение котика на весь фон
@@ -158,23 +283,30 @@ fun ElementRow(
                 )
             )
 
-            // Улучшенный градиент для лучшей читаемости текста
+            // Градиент (новогодний или обычный)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.3f),
-                                Color.Black.copy(alpha = 0.6f),
-                                Color.Black.copy(alpha = 0.8f)
-                            ),
+                        Brush.verticalGradient(
+                            colors = if (isNewYear) {
+                                listOf(
+                                    Color.Transparent,
+                                    Color(0x80000000),
+                                    Color(0xCC1B5E20) // Новогодний зеленый
+                                )
+                            } else {
+                                listOf(
+                                    Color.Black.copy(alpha = 0.3f),
+                                    Color.Black.copy(alpha = 0.6f),
+                                    Color.Black.copy(alpha = 0.8f)
+                                )
+                            },
                             startY = 0f
                         )
                     )
             )
-
-            // Кнопка Play/Pause с улучшенным дизайном - строго по центру
+            // Кнопка Play/Pause
             Box(
                 modifier = Modifier
                     .fillMaxSize(),
@@ -183,12 +315,16 @@ fun ElementRow(
                 androidx.compose.material3.IconButton(
                     onClick = onPlayClick,
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(48.dp)
                         .background(
-                            color = if (isSelected && showPauseIcon)
-                                Color.White.copy(alpha = 0.95f)
-                            else
-                                Color.White.copy(alpha = 0.9f),
+                            color = if (isNewYear && isSelected) {
+                                if (showPauseIcon) Color.Red else Color.Green
+                            } else {
+                                if (isSelected && showPauseIcon)
+                                    Color.White.copy(alpha = 0.95f)
+                                else
+                                    Color.White.copy(alpha = 0.9f)
+                            },
                             shape = androidx.compose.foundation.shape.CircleShape
                         )
                         .shadow(
@@ -203,41 +339,42 @@ fun ElementRow(
                             else com.example.cleanapp.R.drawable.ic_play_arrow
                         ),
                         contentDescription = "Play/Pause",
-                        tint = Color.Black,
-                        modifier = Modifier.size(28.dp)
+                        tint = if (isNewYear && isSelected) Color.White else Color.Black,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }
 
-            // Заголовок с улучшенной типографикой
+            // Заголовок
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(start = 16.dp, end = 56.dp, bottom = 12.dp),
+                    .padding(start = 8.dp, end = 48.dp, bottom = 8.dp),
                 contentAlignment = Alignment.BottomStart
             ) {
                 Text(
                     text = element.title,
                     style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                     color = Color.White,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    maxLines = 1
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            // Кнопка лайка с улучшенным дизайном
+            // Кнопка лайка
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(10.dp),
+                    .padding(8.dp),
                 contentAlignment = Alignment.TopEnd
             ) {
                 androidx.compose.material3.IconButton(
                     onClick = onToggleLike,
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(36.dp)
                         .background(
-                            color = Color.Black.copy(alpha = 0.4f),
+                            color = if (isNewYear) Color(0x80FFFFFF) else Color.Black.copy(alpha = 0.4f),
                             shape = androidx.compose.foundation.shape.CircleShape
                         )
                 ) {
@@ -247,11 +384,12 @@ fun ElementRow(
                         else
                             androidx.compose.material.icons.Icons.Default.FavoriteBorder,
                         contentDescription = "Toggle Favorite",
-                        tint = if (element.like)
-                            Color(0xFFFF6B9D)
-                        else
-                            Color.White.copy(alpha = 0.9f),
-                        modifier = Modifier.size(22.dp)
+                        tint = if (element.like) {
+                            if (isNewYear) Color.Red else Color(0xFFFF6B9D)
+                        } else {
+                            if (isNewYear) Color.Yellow else Color.White.copy(alpha = 0.9f)
+                        },
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -259,7 +397,6 @@ fun ElementRow(
     }
 }
 
-// --- ИНСТРУМЕНТЫ ДЛЯ ПРЕВЬЮ ---
 private val sampleDataForPreview = listOf(
     ListElementEntity("1", "Cool Cat", "https://cataas.com/cat/says/hello", true),
     ListElementEntity("2", "Serious Cat", "https://cataas.com/cat", false),

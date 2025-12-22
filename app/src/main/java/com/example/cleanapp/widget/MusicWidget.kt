@@ -1,5 +1,6 @@
 package com.example.cleanapp.widget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -53,6 +54,7 @@ class MusicWidget : GlanceAppWidget() {
         }
     }
 
+    @SuppressLint("RestrictedApi")
     @Composable
     private fun MusicWidgetContent(
         trackTitle: String,
